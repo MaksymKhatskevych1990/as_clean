@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useSite } from '../context/SiteContext'
+import { siteUrl } from '../siteUrl'
 
 function upsertMeta(selector: string, attrs: Record<string, string>) {
   let element = document.head.querySelector(selector) as HTMLMetaElement | HTMLLinkElement | null
@@ -24,8 +25,8 @@ function upsertJsonLd(id: string, data: Record<string, unknown>) {
 }
 
 function priceAmount(value: string) {
-  const digits = value.replace(/[^\d]/g, '')
-  return digits || undefined
+  const match = value.replace(/\u00a0/g, ' ').match(/\d[\d\s]*/)
+  return match ? match[0].replace(/\s/g, '') : undefined
 }
 
 export function Seo() {
@@ -87,7 +88,7 @@ export function Seo() {
     const jsonLd: Record<string, unknown> = {
       '@context': 'https://schema.org',
       '@type': 'HouseCleaner',
-      '@id': 'https://asclean.dp.ua/#business',
+      '@id': `${siteUrl}/#business`,
       name: brand,
       description: seo.description,
       priceRange: 'від 130 грн/м²',
@@ -97,11 +98,6 @@ export function Seo() {
         addressLocality: 'Дніпро',
         addressRegion: 'Дніпропетровська область',
         addressCountry: 'UA',
-      },
-      geo: {
-        '@type': 'GeoCoordinates',
-        latitude: 48.4647,
-        longitude: 35.0462,
       },
       openingHoursSpecification: {
         '@type': 'OpeningHoursSpecification',

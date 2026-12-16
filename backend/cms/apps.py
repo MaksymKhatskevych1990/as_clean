@@ -7,6 +7,8 @@ class CmsConfig(AppConfig):
     verbose_name = 'Контент сайту'
 
     def ready(self):
+        from . import signals
         from .admin_groups import install
 
         install()
+        signals.connect()

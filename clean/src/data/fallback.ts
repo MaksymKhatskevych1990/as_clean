@@ -33,22 +33,20 @@ export const fallbackSite: SiteContent = {
   seo: {
     title: 'Прибирання квартир у Дніпрі від 130 грн/м² | AS clean',
     description:
-      'Прибирання квартир, будинків і офісів у Дніпрі: базове від 130 грн/м², генеральне від 160, після ремонту від 200. Хімчистка меблів від 1000 грн. Ціну фіксуємо до початку робіт.',
+      'Прибирання квартир, будинків і офісів у Дніпрі: базове від 130 грн/м², генеральне від 160, після ремонту від 200. Хімчистка меблів від 2200 грн. Ціну фіксуємо до початку робіт.',
     robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
     canonical: 'https://asclean.dp.ua/',
     og_title: 'Прибирання квартир у Дніпрі від 130 грн/м² | AS clean',
     og_description:
       'Квартири, будинки, офіси, після ремонту і хімчистка меблів у Дніпрі та області. Ціну називаємо до початку робіт.',
-    og_image:
-      'https://images.unsplash.com/photo-1628177142898-93e36e4e3a50?auto=format&fit=crop&w=1200&h=630&q=80',
+    og_image: 'https://asclean.dp.ua/og.png',
     og_type: 'website',
     og_locale: 'uk_UA',
     twitter_card: 'summary_large_image',
     twitter_title: 'Прибирання квартир у Дніпрі від 130 грн/м² | AS clean',
     twitter_description:
-      'Базове від 130 грн/м², генеральне від 160, після ремонту від 200. Хімчистка меблів від 1000 грн. Дніпро та область.',
-    twitter_image:
-      'https://images.unsplash.com/photo-1628177142898-93e36e4e3a50?auto=format&fit=crop&w=1200&h=630&q=80',
+      'Базове від 130 грн/м², генеральне від 160, після ремонту від 200. Хімчистка меблів від 2200 грн. Дніпро та область.',
+    twitter_image: 'https://asclean.dp.ua/og.png',
   },
   header: {
     brand_primary: 'AS',
@@ -66,9 +64,9 @@ export const fallbackSite: SiteContent = {
     services: ['Генеральне прибирання', 'Після ремонту', 'Миття вікон', 'Хімчистка меблів'],
     copyright_name: 'AS clean',
     privacy_label: 'Конфіденційність',
-    privacy_url: '#',
+    privacy_url: '/konfidentsiinist/',
     terms_label: 'Умови',
-    terms_url: '#',
+    terms_url: '/umovy/',
   },
   hero: {
     eyebrow: 'Дніпро та область · з 2018 року',
@@ -79,7 +77,7 @@ export const fallbackSite: SiteContent = {
     primary_cta_href: '#booking',
     secondary_cta_text: 'Подивитись роботи',
     secondary_cta_href: '#portfolio',
-    image: 'https://images.unsplash.com/photo-1628177142898-93e36e4e3a50?w=900&q=80',
+    image: '',
     image_alt: 'Прибирання квартири у Дніпрі — чиста вітальня після роботи AS clean',
     caption: '',
     badges: trustBadges,
@@ -163,7 +161,7 @@ export const fallbackSite: SiteContent = {
   contact: {
     title: 'Контакти',
     map_embed_url:
-      'https://www.openstreetmap.org/export/embed.html?bbox=34.98%2C48.43%2C35.10%2C48.50&layer=mapnik&marker=48.4647%2C35.0462',
+      'https://www.openstreetmap.org/export/embed.html?bbox=34.98%2C48.43%2C35.10%2C48.50&layer=mapnik',
     map_title: 'Карта AS clean у Дніпрі',
     cards: [
       { label: 'Email', value: '', href: '', tint: 'sage' },

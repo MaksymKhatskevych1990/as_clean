@@ -14,8 +14,10 @@ if DEBUG:
 elif SECRET_KEY.startswith('django-insecure-'):
     raise ValueError('Set DJANGO_SECRET_KEY before running with DJANGO_DEBUG=0')
 
-SITE_URL = os.getenv('SITE_URL', 'http://localhost:5173').rstrip('/')
+SITE_URL = os.getenv('SITE_URL', 'https://asclean.dp.ua').rstrip('/')
 FRONTEND_DIST = Path(os.getenv('FRONTEND_DIST', BASE_DIR.parent / 'clean' / 'dist'))
+
+AUTHENTICATION_BACKENDS = ['cms.auth.EmailOrUsernameBackend']
 
 INSTALLED_APPS = [
     'jazzmin',

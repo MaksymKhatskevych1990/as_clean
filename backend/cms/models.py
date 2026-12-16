@@ -74,9 +74,9 @@ class SiteChrome(SingletonModel):
     footer_services_title = models.CharField('Заголовок послуг у футері', max_length=80, default='Послуги')
     copyright_name = models.CharField('Назва в copyright', max_length=120, default='AS clean')
     privacy_label = models.CharField('Посилання: конфіденційність', max_length=80, default='Конфіденційність')
-    privacy_url = models.CharField('URL конфіденційності', max_length=255, blank=True, default='#')
+    privacy_url = models.CharField('URL конфіденційності', max_length=255, blank=True, default='/konfidentsiinist/')
     terms_label = models.CharField('Посилання: умови', max_length=80, default='Умови')
-    terms_url = models.CharField('URL умов', max_length=255, blank=True, default='#')
+    terms_url = models.CharField('URL умов', max_length=255, blank=True, default='/umovy/')
 
     class Meta:
         verbose_name = 'Шапка і підвал'
@@ -535,6 +535,33 @@ class SocialLink(OrderedModel):
 
     def __str__(self):
         return self.name
+
+
+class ContentStamp(models.Model):
+    updated_at = models.DateTimeField('Оновлено', auto_now=True)
+
+    class Meta:
+        verbose_name = 'Оновлення контенту'
+        verbose_name_plural = 'Оновлення контенту'
+
+    @classmethod
+    def touch(cls):
+        from django.db.utils import OperationalError, ProgrammingError
+
+        try:
+            cls.objects.update_or_create(pk=1)
+        except (OperationalError, ProgrammingError):
+            return
+
+    @classmethod
+    def updated(cls):
+        from django.db.utils import OperationalError, ProgrammingError
+
+        try:
+            stamp, _created = cls.objects.get_or_create(pk=1)
+        except (OperationalError, ProgrammingError):
+            return None
+        return stamp.updated_at
 
 
 class Booking(models.Model):

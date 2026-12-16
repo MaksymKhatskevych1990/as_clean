@@ -1,6 +1,12 @@
 import { useSite } from '../context/SiteContext'
+import { privacyPath, termsPath } from '../data/legalPages'
 import { servicePageHref } from '../data/servicePages'
 import logo from '../img/logo.webp'
+
+function footerHref(url: string, fallback: string) {
+  if (!url || url === '#') return fallback
+  return url
+}
 
 export function Footer() {
   const { footer, header } = useSite()
@@ -55,12 +61,8 @@ export function Footer() {
         <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-white/55 sm:flex-row sm:justify-between">
           <p>© {new Date().getFullYear()} {footer.copyright_name}</p>
           <div className="flex gap-5">
-            {footer.privacy_url && footer.privacy_url !== '#' && (
-              <a href={footer.privacy_url} className="hover:text-white">{footer.privacy_label}</a>
-            )}
-            {footer.terms_url && footer.terms_url !== '#' && (
-              <a href={footer.terms_url} className="hover:text-white">{footer.terms_label}</a>
-            )}
+            <a href={footerHref(footer.privacy_url, privacyPath)} className="hover:text-white">{footer.privacy_label}</a>
+            <a href={footerHref(footer.terms_url, termsPath)} className="hover:text-white">{footer.terms_label}</a>
           </div>
         </div>
       </div>

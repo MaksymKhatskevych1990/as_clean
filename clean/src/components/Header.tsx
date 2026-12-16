@@ -68,7 +68,7 @@ export function Header() {
         </nav>
 
         <div className="hidden shrink-0 lg:block">
-          <a href="#booking" className="btn-fill px-5 py-2.5 text-sm">
+          <a href={navHref('#booking')} className="btn-fill px-5 py-2.5 text-sm">
             {header.cta_text}
           </a>
         </div>
@@ -111,7 +111,7 @@ export function Header() {
                 )}
               </div>
             ))}
-            <a href="#booking" className="btn-fill mt-3" onClick={() => setOpen(false)}>
+            <a href={navHref('#booking')} className="btn-fill mt-3" onClick={() => setOpen(false)}>
               {header.cta_text}
             </a>
           </nav>

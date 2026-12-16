@@ -16,6 +16,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libjpeg62-turbo
 COPY backend/requirements.txt /app/backend/requirements.txt
 RUN pip install --no-cache-dir -r /app/backend/requirements.txt
 COPY backend /app/backend
+COPY clean/src/data/pages.json /app/clean/src/data/pages.json
 COPY --from=frontend /frontend/dist /app/frontend/dist
 COPY deploy/entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh

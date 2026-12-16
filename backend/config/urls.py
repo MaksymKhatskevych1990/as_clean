@@ -1,6 +1,5 @@
 import html
 import mimetypes
-import json
 import re
 from pathlib import Path
 
@@ -8,8 +7,10 @@ from django.conf import settings
 from django.contrib import admin
 from django.http import FileResponse, HttpResponse, HttpResponsePermanentRedirect
 from django.urls import include, path, re_path
-from django.views.generic import RedirectView, TemplateView
+from django.views.generic import RedirectView
 from django.views.static import serve
+
+from cms.public_pages import legal_by_slug, legal_html, service_by_slug, service_html, service_slug
 
 admin.site.site_header = 'AS clean'
 admin.site.site_title = 'Адмінка'
@@ -20,46 +21,6 @@ _SCRIPT_TYPES = {
     '.mjs': 'text/javascript',
     '.css': 'text/css',
 }
-
-_SEO_PAGES = {
-    'prybyrannia-kvartyr-dnipro': {
-        'title': 'Прибирання квартир у Дніпрі від 130 грн/м² | AS clean',
-        'description': 'Прибирання квартир у Дніпрі від 130 грн/м². Підтримуюче, генеральне та після ремонту. Узгоджуємо вартість до початку робіт.',
-        'name': 'Прибирання квартир у Дніпрі',
-        'price': 'від 130 грн/м²',
-        'image': 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=82',
-    },
-    'heneralne-prybyrannia-dnipro': {
-        'title': 'Генеральне прибирання у Дніпрі від 160 грн/м² | AS clean',
-        'description': 'Генеральне прибирання квартир і будинків у Дніпрі від 160 грн/м². Глибоке очищення кухні, санвузлів, поверхонь і важкодоступних зон.',
-        'name': 'Генеральне прибирання у Дніпрі',
-        'price': 'від 160 грн/м²',
-        'image': 'https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=1200&q=82',
-    },
-    'prybyrannia-pislia-remontu-dnipro': {
-        'title': 'Прибирання після ремонту у Дніпрі від 200 грн/м² | AS clean',
-        'description': 'Прибирання квартир і будинків після ремонту у Дніпрі від 200 грн/м². Видаляємо будівельний пил і готуємо приміщення до заселення.',
-        'name': 'Прибирання після ремонту у Дніпрі',
-        'price': 'від 200 грн/м²',
-        'image': 'https://images.unsplash.com/photo-1503594384566-461fe158e797?auto=format&fit=crop&w=1200&q=82',
-    },
-    'khimchystka-mebliv-dnipro': {
-        'title': 'Хімчистка меблів у Дніпрі від 1000 грн | AS clean',
-        'description': 'Виїзна хімчистка диванів, крісел і матраців у Дніпрі від 1000 грн. Професійне обладнання, погоджена ціна та сушіння меблів.',
-        'name': 'Хімчистка меблів у Дніпрі',
-        'price': 'від 1000 грн',
-        'image': 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&q=82',
-    },
-    'prybyrannia-ofisiv-dnipro': {
-        'title': 'Прибирання офісів у Дніпрі — ціна заздалегідь | AS clean',
-        'description': 'Регулярне та генеральне прибирання офісів у Дніпрі. Графік під роботу команди, погоджений перелік послуг і вартість до початку робіт.',
-        'name': 'Прибирання офісів у Дніпрі',
-        'price': 'індивідуальний розрахунок',
-        'image': 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=82',
-    },
-}
-
-_SITEMAP_LASTMOD = '2026-11-05'
 
 
 def robots_txt(request):
@@ -76,110 +37,208 @@ def robots_txt(request):
 
 
 def sitemap_xml(request):
-    base = settings.SITE_URL.rstrip('/')
-    urls = [f'{base}/', *(f'{base}/{slug}/' for slug in _SEO_PAGES)]
+    from cms.public_pages import sitemap_pages
+
     entries = '\n'.join(
         '  <url>\n'
         f'    <loc>{html.escape(url)}</loc>\n'
-        f'    <lastmod>{_SITEMAP_LASTMOD}</lastmod>\n'
-        '  </url>'
-        for url in urls
+        + (f'    <lastmod>{updated}</lastmod>\n' if updated else '')
+        + '  </url>'
+        for url, updated in sitemap_pages()
     )
     body = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{entries}\n</urlset>\n'
     return HttpResponse(body, content_type='application/xml; charset=utf-8')
+
+
 
 
 def _replace_meta(source, pattern, replacement):
     return re.sub(pattern, lambda _match: replacement, source, count=1, flags=re.IGNORECASE)
 
 
-def _service_html(dist, slug, page):
+def _text(value):
+    return html.escape(str(value or ''))
+
+
+def _attr(value):
+    return html.escape(str(value or ''), quote=True)
+
+
+def _home_site(request):
+    from cms.serializers import serialize_site
+
+    return serialize_site(request)
+
+
+def _home_meta(source, site):
+    seo = site.get('seo') or {}
+    fields = (
+        ('title', r'<title>.*?</title>', lambda value: f'<title>{value}</title>'),
+        ('description', r'<meta name="description"[^>]*>', lambda value: f'<meta name="description" content="{value}" />'),
+        ('robots', r'<meta name="robots"[^>]*>', lambda value: f'<meta name="robots" content="{value}" />'),
+        ('canonical', r'<link rel="canonical"[^>]*>', lambda value: f'<link rel="canonical" href="{value}" />'),
+        ('og_title', r'<meta property="og:title"[^>]*>', lambda value: f'<meta property="og:title" content="{value}" />'),
+        ('og_description', r'<meta property="og:description"[^>]*>', lambda value: f'<meta property="og:description" content="{value}" />'),
+        ('og_image', r'<meta property="og:image"[^>]*>', lambda value: f'<meta property="og:image" content="{value}" />'),
+        ('og_type', r'<meta property="og:type"[^>]*>', lambda value: f'<meta property="og:type" content="{value}" />'),
+        ('og_locale', r'<meta property="og:locale"[^>]*>', lambda value: f'<meta property="og:locale" content="{value}" />'),
+        ('canonical', r'<meta property="og:url"[^>]*>', lambda value: f'<meta property="og:url" content="{value}" />'),
+        ('twitter_card', r'<meta name="twitter:card"[^>]*>', lambda value: f'<meta name="twitter:card" content="{value}" />'),
+        ('twitter_title', r'<meta name="twitter:title"[^>]*>', lambda value: f'<meta name="twitter:title" content="{value}" />'),
+        ('twitter_description', r'<meta name="twitter:description"[^>]*>', lambda value: f'<meta name="twitter:description" content="{value}" />'),
+        ('twitter_image', r'<meta name="twitter:image"[^>]*>', lambda value: f'<meta name="twitter:image" content="{value}" />'),
+    )
+    for key, pattern, render in fields:
+        raw = seo.get(key)
+        if raw:
+            source = _replace_meta(source, pattern, render(_attr(raw)))
+    return source
+
+
+def _home_markup(site):
+    sections = site.get('sections') or {}
+    header = site.get('header') or {}
+    brand = f'{_text(header.get("brand_primary") or "AS")} <span>{_text(header.get("brand_accent") or "clean")}</span>'
+    nav = ''.join(
+        f'<a href="{_attr(item.get("href"))}">{_text(item.get("label"))}</a>'
+        for item in header.get('nav') or []
+        if item.get('href') and item.get('label')
+    )
+    parts = [
+        '<div id="root">',
+        '<style>',
+        '.seo-home{position:fixed;inset:0;z-index:9999;overflow:auto;background:#f4f1ea;color:#071422;'
+        'font-family:Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased}',
+        '.seo-home *{box-sizing:border-box}.seo-home a{color:inherit}',
+        '.seo-home-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:24px;'
+        'min-height:84px;padding:0 max(24px,calc((100vw - 1152px)/2));background:#fff;box-shadow:0 8px 24px rgba(7,20,34,.08)}',
+        '.seo-home-brand{font-size:23px;font-weight:800;text-decoration:none}.seo-home-brand span{color:#2b6de0}',
+        '.seo-home-nav{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;font-weight:700}',
+        '.seo-home-nav a{text-decoration:none}',
+        '.seo-home-order{border-radius:999px;background:#f0b429;color:#071422;padding:13px 22px;font-weight:800;text-decoration:none}',
+        '.seo-home-hero{background:#071422;color:#fff}',
+        '.seo-home-wrap{max-width:1152px;margin:0 auto;padding:64px 24px}',
+        '.seo-home-kicker{margin:0;color:#f0b429;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}',
+        '.seo-home h1{max-width:760px;margin:16px 0 0;font-size:clamp(40px,5vw,64px);line-height:1.05;letter-spacing:-.04em}',
+        '.seo-home h2{margin:0;font-size:clamp(32px,4vw,48px);line-height:1.1;letter-spacing:-.03em}',
+        '.seo-home-lead,.seo-home-copy{max-width:720px;margin:16px 0 0;font-size:18px;line-height:1.65}',
+        '.seo-home-lead{color:rgba(255,255,255,.76)}',
+        '.seo-home-cta{display:inline-block;margin-top:28px;border-radius:999px;background:#f0b429;color:#071422;padding:15px 24px;font-weight:800;text-decoration:none}',
+        '.seo-home-section{padding:28px 0 8px}',
+        '.seo-home article{margin-top:16px;padding:22px 24px;border-radius:24px;background:#fff}',
+        '.seo-home h3{margin:0;font-size:24px} .seo-home h3 a{text-decoration:none}',
+        '.seo-home-price{margin:10px 0 0;color:#2b6de0;font-size:20px;font-weight:800}',
+        '.seo-home blockquote{margin:16px 0 0;padding:22px 24px;border-radius:24px;background:#fff}',
+        '.seo-home blockquote p{margin:0;font-size:20px;line-height:1.5}',
+        '.seo-home footer{margin-top:14px;font-size:14px;font-weight:700}',
+        '@media(max-width:760px){.seo-home-header{min-height:70px;padding:12px 18px}.seo-home-nav{display:none}'
+        '.seo-home-wrap{padding:40px 20px}.seo-home h1{font-size:40px}}',
+        '</style>',
+        '<div class="seo-home">',
+        '<header class="seo-home-header">',
+        f'<a class="seo-home-brand" href="/">{brand}</a>',
+        f'<nav class="seo-home-nav" aria-label="Навігація">{nav}</nav>',
+        f'<a class="seo-home-order" href="#booking">{_text(header.get("cta_text") or "Замовити прибирання")}</a>',
+        '</header><main>',
+    ]
+    hero = site.get('hero') or {}
+    if sections.get('hero') and hero.get('title'):
+        eyebrow = f'<p class="seo-home-kicker">{_text(hero.get("eyebrow"))}</p>' if hero.get('eyebrow') else ''
+        subtitle = f'<p class="seo-home-lead">{_text(hero.get("subtitle"))}</p>' if hero.get('subtitle') else ''
+        parts.append(
+            '<section class="seo-home-hero" id="hero"><div class="seo-home-wrap">'
+            f'{eyebrow}<h1>{_text(hero.get("title"))}</h1>{subtitle}'
+            f'<a class="seo-home-cta" href="{_attr(hero.get("primary_cta_href") or "#booking")}">'
+            f'{_text(hero.get("primary_cta_text") or "Замовити прибирання")}</a>'
+            '</div></section>'
+        )
+    services = site.get('services') or {}
+    service_items = services.get('items') or []
+    if sections.get('services') and service_items:
+        cards = []
+        for item in service_items:
+            title = item.get('title') or ''
+            slug = service_slug(title)
+            title_html = f'<a href="/{slug}/">{_text(title)}</a>' if slug else _text(title)
+            price = f'<p class="seo-home-price">{_text(item.get("price"))}</p>' if item.get('price') else ''
+            cards.append(
+                f'<article><h3>{title_html}</h3><p class="seo-home-copy">{_text(item.get("description"))}</p>{price}</article>'
+            )
+        parts.append(
+            '<section class="seo-home-section" id="services"><div class="seo-home-wrap">'
+            f'<h2>{_text(services.get("title") or "Послуги")}</h2>'
+            f'<p class="seo-home-copy">{_text(services.get("subtitle"))}</p>'
+            f'{"".join(cards)}</div></section>'
+        )
+    pricing = site.get('pricing') or {}
+    plans = pricing.get('plans') or []
+    if sections.get('pricing') and plans:
+        cards = []
+        for plan in plans:
+            price = ' '.join(part for part in (plan.get('price'), plan.get('unit')) if part)
+            features = ''.join(f'<li>{_text(feature)}</li>' for feature in plan.get('features') or [])
+            feature_html = f'<ul>{features}</ul>' if features else ''
+            cards.append(
+                f'<article><h3>{_text(plan.get("name"))}</h3>'
+                f'<p class="seo-home-price">{_text(price)}</p>'
+                f'<p class="seo-home-copy">{_text(plan.get("description"))}</p>{feature_html}</article>'
+            )
+        parts.append(
+            '<section class="seo-home-section" id="pricing"><div class="seo-home-wrap">'
+            f'<h2>{_text(pricing.get("title") or "Ціни")}</h2>'
+            f'<p class="seo-home-copy">{_text(pricing.get("subtitle"))}</p>'
+            f'{"".join(cards)}</div></section>'
+        )
+    testimonials = site.get('testimonials') or {}
+    reviews = testimonials.get('items') or []
+    if sections.get('testimonials') and reviews:
+        quotes = []
+        for item in reviews:
+            role = f', {_text(item.get("role"))}' if item.get('role') else ''
+            quotes.append(
+                '<blockquote>'
+                f'<p>{_text(item.get("text"))}</p>'
+                f'<footer>{_text(item.get("name"))}{role}</footer>'
+                '</blockquote>'
+            )
+        parts.append(
+            '<section class="seo-home-section" id="testimonials"><div class="seo-home-wrap">'
+            f'<h2>{_text(testimonials.get("title") or "Відгуки")}</h2>'
+            f'{"".join(quotes)}</div></section>'
+        )
+    faq = site.get('faq') or {}
+    faq_items = faq.get('items') or []
+    if sections.get('faq') and faq_items:
+        answers = ''.join(
+            f'<section><h3>{_text(item.get("question"))}</h3><p>{_text(item.get("answer"))}</p></section>'
+            for item in faq_items
+        )
+        parts.append(
+            '<section class="seo-home-section" id="faq"><div class="seo-home-wrap">'
+            f'<h2>{_text(faq.get("title") or "Часті запитання")}</h2>{answers}</div></section>'
+        )
+    parts.append('</main></div></div>')
+    return ''.join(parts)
+
+
+def _home_html(request, dist):
+    from django.db import DatabaseError
+
     source = (dist / 'index.html').read_text(encoding='utf-8')
-    canonical = f"{settings.SITE_URL.rstrip('/')}/{slug}/"
-    title_attr = html.escape(page['title'], quote=True)
-    description_attr = html.escape(page['description'], quote=True)
-    canonical_attr = html.escape(canonical, quote=True)
-    image_attr = html.escape(page['image'], quote=True)
-    replacements = (
-        (r'<title>.*?</title>', f'<title>{title_attr}</title>'),
-        (r'<meta name="description"[^>]*>', f'<meta name="description" content="{description_attr}" />'),
-        (r'<link rel="canonical"[^>]*>', f'<link rel="canonical" href="{canonical_attr}" />'),
-        (r'<link rel="preload" as="image"[^>]*>', f'<link rel="preload" as="image" fetchpriority="high" href="{image_attr}" />'),
-        (r'<meta property="og:title"[^>]*>', f'<meta property="og:title" content="{title_attr}" />'),
-        (r'<meta property="og:description"[^>]*>', f'<meta property="og:description" content="{description_attr}" />'),
-        (r'<meta property="og:image"[^>]*>', f'<meta property="og:image" content="{image_attr}" />'),
-        (r'<meta property="og:url"[^>]*>', f'<meta property="og:url" content="{canonical_attr}" />'),
-        (r'<meta name="twitter:title"[^>]*>', f'<meta name="twitter:title" content="{title_attr}" />'),
-        (r'<meta name="twitter:description"[^>]*>', f'<meta name="twitter:description" content="{description_attr}" />'),
-        (r'<meta name="twitter:image"[^>]*>', f'<meta name="twitter:image" content="{image_attr}" />'),
-    )
-    for pattern, replacement in replacements:
-        source = _replace_meta(source, pattern, replacement)
-    schema = {
-        '@context': 'https://schema.org',
-        '@type': 'Service',
-        '@id': f'{canonical}#service',
-        'name': page['name'],
-        'description': page['description'],
-        'image': page['image'],
-        'areaServed': {'@type': 'City', 'name': 'Дніпро'},
-        'provider': {
-            '@type': 'HouseCleaner',
-            '@id': f"{settings.SITE_URL.rstrip('/')}/#business",
-            'name': 'AS clean',
-            'url': f"{settings.SITE_URL.rstrip('/')}/",
-            'telephone': '+380635429553',
-        },
-        'offers': {'@type': 'Offer', 'priceCurrency': 'UAH', 'description': page['price'], 'url': canonical},
-    }
-    source = source.replace('</head>', f'<script type="application/ld+json" id="ld-service-static">{json.dumps(schema, ensure_ascii=False)}</script>\n</head>')
-    related = ''.join(
-        f'<a href="/{related_slug}/">{html.escape(related_page["name"])}</a>'
-        for related_slug, related_page in _SEO_PAGES.items()
-        if related_slug != slug
-    )
-    initial_content = (
-        '<div id="root">'
-        '<style>'
-        '.seo-initial{position:fixed;inset:0;z-index:9999;overflow:auto;background:#071422;color:#fff;'
-        'font-family:Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased}'
-        '.seo-initial *{box-sizing:border-box}.seo-initial a{text-decoration:none}'
-        '.seo-initial-header{height:84px;background:#fff;display:flex;align-items:center;justify-content:space-between;'
-        'padding:0 max(24px,calc((100vw - 1152px)/2));box-shadow:0 8px 24px rgba(7,20,34,.08)}'
-        '.seo-initial-brand{font-size:23px;font-weight:800;color:#071422}.seo-initial-brand span{color:#2b6de0}'
-        '.seo-initial-order{border-radius:999px;background:#f0b429;color:#071422;padding:13px 22px;font-weight:800}'
-        '.seo-initial-hero{min-height:calc(100vh - 84px);display:grid;grid-template-columns:1.05fr .95fr;'
-        'align-items:center;gap:48px;max-width:1152px;margin:auto;padding:64px 24px}'
-        '.seo-initial-breadcrumb{font-size:14px;color:rgba(255,255,255,.62)}'
-        '.seo-initial-breadcrumb a{color:inherit}.seo-initial-kicker{margin:42px 0 0;color:#f0b429;font-size:12px;'
-        'font-weight:800;letter-spacing:.2em;text-transform:uppercase}'
-        '.seo-initial h1{max-width:700px;margin:16px 0 0;font-size:clamp(40px,5vw,64px);line-height:1.05;letter-spacing:-.04em}'
-        '.seo-initial-copy{max-width:650px;margin:24px 0 0;color:rgba(255,255,255,.76);font-size:18px;line-height:1.65}'
-        '.seo-initial-price{margin:22px 0 0;color:#f0b429;font-size:27px;font-weight:800}'
-        '.seo-initial-cta{display:inline-block;margin-top:30px;border-radius:999px;background:#f0b429;color:#071422;'
-        'padding:15px 24px;font-weight:800}.seo-initial-photo{width:100%;aspect-ratio:4/3;border-radius:32px;object-fit:cover}'
-        '.seo-initial-related{display:flex;flex-wrap:wrap;gap:10px;grid-column:1/-1}'
-        '.seo-initial-related a{border:1px solid rgba(255,255,255,.25);border-radius:999px;color:#fff;padding:9px 14px;font-size:13px}'
-        '@media(max-width:760px){.seo-initial-header{height:70px;padding:0 18px}.seo-initial-order{padding:10px 15px;font-size:13px}'
-        '.seo-initial-hero{min-height:auto;display:block;padding:44px 20px}.seo-initial h1{font-size:42px}'
-        '.seo-initial-copy{font-size:16px}.seo-initial-photo{margin-top:38px}.seo-initial-related{margin-top:30px}}'
-        '</style>'
-        '<div class="seo-initial">'
-        '<header class="seo-initial-header"><a class="seo-initial-brand" href="/">AS <span>clean</span></a>'
-        '<a class="seo-initial-order" href="/#booking">Замовити прибирання</a></header>'
-        '<main class="seo-initial-hero"><article>'
-        f'<nav class="seo-initial-breadcrumb"><a href="/">Головна</a> &nbsp;/&nbsp; {html.escape(page["name"])}</nav>'
-        '<p class="seo-initial-kicker">Професійний клінінг у Дніпрі</p>'
-        f'<h1>{html.escape(page["name"])}</h1>'
-        f'<p class="seo-initial-copy">{html.escape(page["description"])}</p>'
-        f'<p class="seo-initial-price">{html.escape(page["price"])}</p>'
-        '<a class="seo-initial-cta" href="/#booking">Розрахувати вартість</a></article>'
-        f'<img class="seo-initial-photo" src="{image_attr}" alt="{html.escape(page["name"], quote=True)}" '
-        'width="1200" height="900" fetchpriority="high">'
-        f'<nav class="seo-initial-related" aria-label="Інші послуги">{related}</nav>'
-        '</main></div></div>'
-    )
-    source = source.replace('<div id="root"></div>', initial_content)
+    try:
+        site = _home_site(request)
+    except DatabaseError:
+        site = None
+    if site:
+        source = _home_meta(source, site)
+        initial = _home_markup(site)
+    else:
+        initial = (
+            '<div id="root"><main><h1>Прибирання квартир у Дніпрі</h1>'
+            '<p>Базове від 130 грн/м², генеральне від 160 грн/м², після ремонту від 200 грн/м². '
+            'Хімчистка меблів від 2200 грн.</p></main></div>'
+        )
+    source = source.replace('<div id="root"></div>', initial)
     return HttpResponse(source, content_type='text/html; charset=utf-8')
 
 
@@ -198,12 +257,16 @@ def frontend(request, resource=''):
                 content_type, _encoding = mimetypes.guess_type(candidate.name)
             return FileResponse(candidate.open('rb'), content_type=content_type or 'application/octet-stream')
     if not relative:
-        return TemplateView.as_view(template_name='index.html')(request)
+        return _home_html(request, dist)
     slug = relative.rstrip('/')
-    if slug in _SEO_PAGES:
+    service_page = service_by_slug(slug)
+    legal_page = legal_by_slug(slug)
+    if service_page or legal_page:
         if not relative.endswith('/'):
             return HttpResponsePermanentRedirect(f'/{slug}/')
-        return _service_html(dist, slug, _SEO_PAGES[slug])
+        if legal_page:
+            return legal_html(dist, legal_page)
+        return service_html(dist, service_page)
     return HttpResponse(
         '<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
         '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Сторінку не знайдено | AS clean</title>'

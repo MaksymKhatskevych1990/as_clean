@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import { useBookingChoice } from '../context/BookingChoice'
 import { servicePages, type ServicePage } from '../data/servicePages'
+import { absoluteUrl, siteUrl } from '../siteUrl'
 import { BookingForm } from './BookingForm'
 import { Contact } from './Contact'
 import { Footer } from './Footer'
@@ -14,16 +15,17 @@ function setMeta(selector: string, content: string) {
 
 function ServiceSeo({ page }: { page: ServicePage }) {
   useEffect(() => {
-    const url = `https://asclean.dp.ua/${page.slug}/`
+    const url = `${siteUrl}/${page.slug}/`
+    const image = absoluteUrl(page.image)
     document.title = page.title
     setMeta('meta[name="description"]', page.description)
     setMeta('meta[property="og:title"]', page.title)
     setMeta('meta[property="og:description"]', page.description)
     setMeta('meta[property="og:url"]', url)
-    setMeta('meta[property="og:image"]', page.image)
+    setMeta('meta[property="og:image"]', image)
     setMeta('meta[name="twitter:title"]', page.title)
     setMeta('meta[name="twitter:description"]', page.description)
-    setMeta('meta[name="twitter:image"]', page.image)
+    setMeta('meta[name="twitter:image"]', image)
     document.head.querySelector('link[rel="canonical"]')?.setAttribute('href', url)
 
     const script = document.getElementById('ld-service-static') ?? document.createElement('script')
@@ -38,21 +40,22 @@ function ServiceSeo({ page }: { page: ServicePage }) {
           name: page.heading,
           description: page.description,
           serviceType: page.serviceName,
-          image: page.image,
-          areaServed: {
-            '@type': 'City',
-            name: 'Дніпро',
-          },
+          image,
+          areaServed: [
+            { '@type': 'City', name: 'Дніпро' },
+            { '@type': 'AdministrativeArea', name: 'Дніпропетровська область' },
+          ],
           provider: {
             '@type': 'HouseCleaner',
-            '@id': 'https://asclean.dp.ua/#business',
+            '@id': `${siteUrl}/#business`,
             name: 'AS clean',
-            url: 'https://asclean.dp.ua/',
+            url: `${siteUrl}/`,
             telephone: '+380635429553',
           },
           offers: {
             '@type': 'Offer',
             priceCurrency: 'UAH',
+            ...(page.priceAmount != null ? { price: page.priceAmount, unitText: page.priceUnit } : {}),
             description: page.price,
             url,
           },
@@ -69,7 +72,7 @@ function ServiceSeo({ page }: { page: ServicePage }) {
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Головна', item: 'https://asclean.dp.ua/' },
+            { '@type': 'ListItem', position: 1, name: 'Головна', item: `${siteUrl}/` },
             { '@type': 'ListItem', position: 2, name: page.serviceName, item: url },
           ],
         },

@@ -9,7 +9,6 @@ export const navLinks = [
 ]
 
 export const trustBadges = [
-  'Понад 5000 задоволених клієнтів',
   'Гарантія якості',
   'Екологічні засоби',
   'Працюємо 7 днів на тиждень',
@@ -20,49 +19,49 @@ export const services = [
     title: 'Прибирання квартир',
     price: 'від 130 грн/м²',
     description: 'Прибирання квартир у Дніпрі будь-якої площі: від підтримуючого до підготовки перед заселенням.',
-    image: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800&q=80',
+    image: '',
   },
   {
     title: 'Прибирання будинків',
     price: 'від 130 грн/м²',
     description: 'Комплексний догляд за приватними будинками, садовими зонами та великими приміщеннями.',
-    image: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=800&q=80',
+    image: '',
   },
   {
     title: 'Прибирання офісів',
     price: 'від 130 грн/м²',
     description: 'Підтримка чистоти робочого простору без перешкод для вашої команди та клієнтів.',
-    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80',
+    image: '',
   },
   {
     title: 'Генеральне прибирання',
     price: 'від 160 грн/м²',
     description: 'Глибоке очищення всіх поверхонь, важкодоступних зон і санвузлів до ідеального блиску.',
-    image: 'https://images.unsplash.com/photo-1628177142898-93e36e4e3a50?w=800&q=80',
+    image: '',
   },
   {
     title: 'Після ремонту',
     price: 'від 200 грн/м²',
     description: 'Видалення будівельного пилу, слідів фарби та підготовка приміщення до заселення.',
-    image: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&q=80',
+    image: '',
   },
   {
     title: 'Миття вікон',
     price: '',
     description: 'Без розводів і подряпин — професійне миття вікон, балконів та скляних фасадів.',
-    image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80',
+    image: '',
   },
   {
     title: 'Хімчистка меблів',
-    price: 'від 250 грн',
+    price: 'від 2200 грн',
     description: 'Оновлення диванів, крісел і матраців із використанням професійного обладнання.',
-    image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=800&q=80',
+    image: '',
   },
   {
     title: 'Прибирання Airbnb',
     price: 'від 130 грн/м²',
     description: 'Швидка підготовка апартаментів між заїздами гостей з контролем якості кожного обʼєкта.',
-    image: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80',
+    image: '',
   },
 ]
 
@@ -77,28 +76,23 @@ export const advantages = [
   { title: 'Підтримка 24/7', description: 'Менеджер на звʼязку для зміни часу або термінових замовлень.' },
 ]
 
-export const stats = [
-  { value: 5000, suffix: '+', label: 'клієнтів' },
-  { value: 12000, suffix: '+', label: 'виконаних замовлень' },
-  { value: 4.9, suffix: '★', label: 'середня оцінка', decimals: 1 },
-  { value: 8, suffix: '', label: 'років досвіду' },
-]
+export const stats: Array<{ value: number; suffix: string; label: string; decimals?: number }> = []
 
 export const portfolioCategories = ['Усі', 'Квартири', 'Офіси', 'Після ремонту', 'Будинки']
 
 export const portfolioItems = [
-  { category: 'Квартири', before: 'https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&q=80', after: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80', title: 'Квартира 85 м², Соборний' },
-  { category: 'Офіси', before: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=800&q=80', after: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=800&q=80', title: 'Офіс IT-компанії, 240 м²' },
-  { category: 'Після ремонту', before: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&q=80', after: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=80', title: 'Квартира після ремонту, Лівобережний' },
-  { category: 'Будинки', before: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80', after: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80', title: 'Приватний будинок, Дніпровський район' },
-  { category: 'Квартири', before: 'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=800&q=80', after: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800&q=80', title: 'Студія 42 м², центр' },
-  { category: 'Офіси', before: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=800&q=80', after: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80', title: 'Коворкінг, 120 м²' },
+  { category: 'Квартири', before: '', after: '', title: 'Квартира 85 м², Соборний' },
+  { category: 'Офіси', before: '', after: '', title: 'Офіс IT-компанії, 240 м²' },
+  { category: 'Після ремонту', before: '', after: '', title: 'Квартира після ремонту, Лівобережний' },
+  { category: 'Будинки', before: '', after: '', title: 'Приватний будинок, Дніпровський район' },
+  { category: 'Квартири', before: '', after: '', title: 'Студія 42 м², центр' },
+  { category: 'Офіси', before: '', after: '', title: 'Коворкінг, 120 м²' },
 ]
 
 export const videos = [
-  { title: 'Як ми працюємо', description: 'Покроковий процес професійного прибирання', thumb: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800&q=80' },
-  { title: 'Команда AS clean', description: 'Знайомство з нашими спеціалістами', thumb: 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=800&q=80' },
-  { title: 'Відгук клієнта', description: 'Реальний досвід замовлення прибирання', thumb: 'https://images.unsplash.com/photo-1600880292089-90a7e086ee0c?w=800&q=80' },
+  { title: 'Як ми працюємо', description: 'Покроковий процес професійного прибирання', thumb: '' },
+  { title: 'Команда AS clean', description: 'Знайомство з нашими спеціалістами', thumb: '' },
+  { title: 'Відгук клієнта', description: 'Реальний досвід замовлення прибирання', thumb: '' },
 ]
 
 export const pricingPlans = [
@@ -160,32 +154,7 @@ export const pricingPlans = [
   },
 ]
 
-export const testimonials = [
-  {
-    name: 'Олена Коваленко',
-    role: 'Власниця квартири',
-    text: 'Замовляла генеральне прибирання перед переїздом. Команда приїхала вчасно, працювала акуратно, навіть не помітила, що хтось був у квартирі — просто ідеальна чистота.',
-    rating: 5,
-  },
-  {
-    name: 'Андрій Мельник',
-    role: 'Керівник офісу',
-    text: 'Обслуговуємо офіс на абонементі вже пів року. Персонал не заважає роботі, а приміщення завжди виглядає презентабельно для клієнтів.',
-    rating: 5,
-  },
-  {
-    name: 'Марія Шевченко',
-    role: 'Власниця Airbnb',
-    text: 'Дуже зручно, що можна швидко замовити прибирання між гостями. Фото після роботи надсилають одразу — це економить купу часу.',
-    rating: 5,
-  },
-  {
-    name: 'Ігор Бондаренко',
-    role: 'Замовник після ремонту',
-    text: 'Після будівельного пилу думав, що доведеться прибирати самому. AS clean зробили все за один день — квартира буквально сяє.',
-    rating: 5,
-  },
-]
+export const testimonials: Array<{ name: string; role: string; text: string; rating: number }> = []
 
 export const faqItems = [
   {
@@ -206,7 +175,7 @@ export const faqItems = [
   },
   {
     question: 'Скільки коштує прибирання квартири в Дніпрі?',
-    answer: 'Базове прибирання — від 130 грн/м², генеральне — від 160 грн/м², після ремонту — від 200 грн/м². Хімчистка меблів — від 1000 грн. Точну суму називаємо до початку робіт, без доплат після огляду.',
+    answer: 'Базове прибирання — від 130 грн/м², генеральне — від 160 грн/м², після ремонту — від 200 грн/м². Хімчистка меблів — від 2200 грн. Точну суму називаємо до початку робіт, без доплат після огляду.',
   },
   {
     question: 'Як відбувається оплата?',
